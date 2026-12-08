@@ -1,9 +1,98 @@
-import {
-  calcularGastoPorCategoria,
-  obterTransacoesPendentes,
-  confirmarCategorizacao
-} from './openFinance.js';
+// ==========================================
+// 1. MENU MOBILE (DRAWER RESPONSIVO)
+// ==========================================
+const iniciarMenuMobile = () => {
+  const sidebar = document.querySelector('#sidebar-menu');
+  const overlay = document.querySelector('#menu-overlay');
+  const btnAbrir = document.querySelector('#btn-abrir-menu');
+  const btnFechar = document.querySelector('#btn-fechar-menu');
 
+  const abrirMenu = () => {
+    sidebar.classList.remove('-translate-x-full');
+    overlay.classList.remove('hidden');
+    btnAbrir.setAttribute('aria-expanded', 'true');
+  };
+
+  const fecharMenu = () => {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+    btnAbrir.setAttribute('aria-expanded', 'false');
+  };
+
+  btnAbrir.addEventListener('click', abrirMenu);
+  btnFechar.addEventListener('click', fecharMenu);
+  overlay.addEventListener('click', fecharMenu);
+
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key === 'Escape' && !sidebar.classList.contains('-translate-x-full')) {
+      fecharMenu();
+    }
+  });
+};
+
+// ==========================================
+// 2. SIMULAÇÃO OPEN FINANCE & TRIAGEM IA
+// ==========================================
+const transacoesConfirmadas = [
+  { id: 1, estabelecimento: 'Assaí Atacadista', categoria: 'Supermercado', valor: 520.00 },
+  { id: 2, estabelecimento: 'Carrefour Express', categoria: 'Supermercado', valor: 280.00 },
+  { id: 3, estabelecimento: 'Uber *Trip', categoria: 'Uber', valor: 35.00 },
+  { id: 4, estabelecimento: 'Uber *Trip', categoria: 'Uber', valor: 25.00 },
+  { id: 5, estabelecimento: 'Cinemark', categoria: 'Lazer', valor: 120.00 },
+  { id: 6, estabelecimento: 'Ingresso.com', categoria: 'Lazer', valor: 180.00 },
+  { id: 7, estabelecimento: 'Outback Steakhouse', categoria: 'Restaurantes', valor: 310.00 },
+  { id: 8, estabelecimento: 'iFood *Almoço', categoria: 'Restaurantes', valor: 190.00 }
+];
+
+const transacoesPendentes = [
+  { id: 101, estabelecimento: 'DROGASIL FL 42', data: 'Hoje, 11:20', valor: 85.00 },
+  { id: 102, estabelecimento: 'UBER *PENDENTE', data: 'Hoje, 09:45', valor: 42.50 },
+  { id: 103, estabelecimento: 'PETZ LOJA 04', data: 'Ontem, 18:10', valor: 160.00 }
+];
+
+const sugerirCategoriaPorEstabelecimento = (estabelecimento) => {
+  const texto = estabelecimento.toLowerCase();
+
+  if (texto.includes('uber') || texto.includes('99app')) return 'Uber';
+  if (texto.includes('assai') || texto.includes('carrefour') || texto.includes('mercado')) return 'Supermercado';
+  if (texto.includes('ifood') || texto.includes('outback') || texto.includes('restaurante')) return 'Restaurantes';
+  if (texto.includes('cinema') || texto.includes('ingresso') || texto.includes('spotify')) return 'Lazer';
+  if (texto.includes('drogasil') || texto.includes('raia') || texto.includes('farmacia')) return 'Farmácia';
+
+  return null;
+};
+
+const obterTransacoesPendentes = () =>
+  transacoesPendentes.map((item) => ({
+    ...item,
+    sugestao: sugerirCategoriaPorEstabelecimento(item.estabelecimento)
+  }));
+
+const confirmarCategorizacao = (idTransacao, categoriaEscolhida) => {
+  const indice = transacoesPendentes.findIndex((item) => item.id === idTransacao);
+  if (indice === -1) return null;
+
+  const [transacao] = transacoesPendentes.splice(indice, 1);
+  const confirmada = {
+    ...transacao,
+    categoria: categoriaEscolhida.trim()
+  };
+
+  transacoesConfirmadas.push(confirmada);
+  return confirmada;
+};
+
+const calcularGastoPorCategoria = (nomeCategoria) => {
+  const termoBusca = nomeCategoria.trim().toLowerCase();
+
+  return transacoesConfirmadas
+    .filter((transacao) => transacao.categoria.toLowerCase() === termoBusca)
+    .reduce((acumulador, transacao) => acumulador + transacao.valor, 0);
+};
+
+// ==========================================
+// 3. GESTÃO DE LIMITES & INTERFACE (DOM)
+// ==========================================
 let categoriasLimite = [
   { id: 1, nome: 'Supermercado', teto: 1000 },
   { id: 2, nome: 'Uber', teto: 300 },
@@ -34,7 +123,7 @@ const atualizarResumoGeral = () => {
   }`;
 };
 
-export const renderizarLimites = () => {
+const renderizarLimites = () => {
   const grid = document.querySelector('#grid-limites');
   grid.innerHTML = '';
 
@@ -182,7 +271,6 @@ const vincularTransacaoAoLimite = (idTransacao, nomeCategoria) => {
   const confirmada = confirmarCategorizacao(idTransacao, nomeCategoria);
   if (!confirmada) return;
 
-  // Se o usuário confirmar uma categoria que ainda não tinha teto (ex: Farmácia ou Pet), cria com teto padrão de R$ 500
   const jaExiste = categoriasLimite.some(
     (cat) => cat.nome.toLowerCase() === nomeCategoria.trim().toLowerCase()
   );
@@ -199,7 +287,7 @@ const vincularTransacaoAoLimite = (idTransacao, nomeCategoria) => {
   renderizarPendentes();
 };
 
-export const iniciarGestaoLimites = () => {
+const iniciarGestaoLimites = () => {
   const modal = document.querySelector('#modal-limite');
   const form = document.querySelector('#form-limite');
   const tituloModal = document.querySelector('#titulo-modal');
@@ -272,7 +360,6 @@ export const iniciarGestaoLimites = () => {
     }
   });
 
-  // Eventos da seção de Triagem Open Finance
   listaPendentes.addEventListener('click', (evento) => {
     const btnConfirmar = evento.target.closest('button[data-confirmar-id]');
     if (btnConfirmar) {
@@ -307,3 +394,6 @@ export const iniciarGestaoLimites = () => {
   renderizarLimites();
   renderizarPendentes();
 };
+
+iniciarMenuMobile();
+iniciarGestaoLimites();
