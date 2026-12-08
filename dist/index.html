@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vértice | Gestão de Limites</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="bg-white text-slate-900 antialiased min-h-screen flex flex-col md:flex-row">
+
+  <!-- Barra Superior Mobile (oculta em telas >= 768px) -->
+  <header class="md:hidden bg-blue-950 text-white px-5 py-4 flex items-center justify-between sticky top-0 z-30">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-emerald-500/20 text-emerald-400 font-bold">V</span>
+      <span class="text-lg font-bold tracking-tight">Vértice</span>
+    </div>
+
+    <button type="button" id="btn-abrir-menu" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="sidebar-menu"
+      class="p-2 rounded-lg text-white hover:bg-blue-900 cursor-pointer">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Fundo escuro ao abrir o menu no celular -->
+  <div id="menu-overlay" class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden" aria-hidden="true"></div>
+
+  <!-- Barra Lateral de Navegação (Drawer no mobile / Fixa no desktop) -->
+  <aside id="sidebar-menu"
+    class="fixed inset-y-0 left-0 z-50 w-72 bg-blue-950 text-white flex flex-col justify-between p-5 -translate-x-full transition-transform duration-200 ease-in-out md:static md:w-64 md:translate-x-0 shrink-0">
+    <div class="space-y-6">
+      <!-- Marca + Botão Fechar (apenas mobile) -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-emerald-500/20 text-emerald-400 font-bold">V</span>
+          <span class="text-xl font-bold tracking-tight">Vértice</span>
+        </div>
+
+        <button type="button" id="btn-fechar-menu" aria-label="Fechar menu de navegação"
+          class="md:hidden p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-blue-900 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Perfil do Usuário -->
+      <div class="flex items-center gap-3 pb-4 border-b border-blue-900">
+        <div class="w-10 h-10 rounded-full bg-slate-200 text-blue-950 flex items-center justify-center font-semibold" aria-hidden="true">
+          MC
+        </div>
+        <div>
+          <p class="text-sm font-semibold leading-tight">Mariana Costa</p>
+          <p class="text-xs text-blue-200">Conta pessoal</p>
+        </div>
+      </div>
+
+      <!-- Menu Principal -->
+      <nav aria-label="Menu principal">
+        <ul class="space-y-2 text-sm font-medium">
+          <li>
+            <a href="#dashboard" class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-slate-100 text-blue-950 hover:bg-white">
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#limites" aria-current="page" class="flex items-center justify-between px-4 py-2.5 rounded-lg bg-white text-blue-950 font-semibold shadow-xs">
+              <span>Limites</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li>
+            <a href="#extratos" class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-slate-100 text-blue-950 hover:bg-white">
+              <span>Extratos</span>
+            </a>
+          </li>
+          <li>
+            <a href="#investimentos" class="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-slate-100 text-blue-950 hover:bg-white">
+              <span>Investimentos</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Rodapé da Barra Lateral -->
+    <footer class="pt-6 mt-6 border-t border-blue-900 flex items-center gap-2 text-xs text-emerald-400">
+      <span class="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
+      <span>Conexão segura • Open Finance</span>
+    </footer>
+  </aside>
+
+ <!-- Área Principal -->
+  <main class="flex-1 flex flex-col p-6 md:p-10 max-w-6xl w-full mx-auto space-y-8">
+
+    <!-- Cabeçalho da Seção -->
+    <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Limites</p>
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mt-1">Gestão de Limites</h1>
+        <p class="text-sm text-slate-500 mt-1">Controle seus gastos sincronizados via Open Finance e não estoure o orçamento.</p>
+      </div>
+
+      <button type="button" id="btn-abrir-modal"
+        class="inline-flex items-center justify-center gap-2 bg-blue-950 text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-blue-900 transition cursor-pointer self-start sm:self-auto shadow-xs">
+        <span aria-hidden="true">+</span>
+        <span>Criar novo Limite</span>
+      </button>
+    </header>
+
+    <!-- Faixa de Resumo Consolidado (KPIs) -->
+    <section aria-labelledby="titulo-resumo-geral" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <h2 id="titulo-resumo-geral" class="sr-only">Resumo consolidado dos limites</h2>
+
+      <article class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Orçamento Total</p>
+        <p id="kpi-orcamento" class="text-xl md:text-2xl font-bold text-slate-900 mt-1">R$ 0,00</p>
+      </article>
+
+      <article class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Gasto Sincronizado</p>
+        <p id="kpi-gasto" class="text-xl md:text-2xl font-bold text-orange-600 mt-1">R$ 0,00</p>
+      </article>
+
+      <article class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Disponível nos Tetos</p>
+        <p id="kpi-disponivel" class="text-xl md:text-2xl font-bold text-emerald-600 mt-1">R$ 0,00</p>
+      </article>
+    </section>
+
+    <!-- Grade de Categorias e Tetos de Gastos -->
+    <section aria-labelledby="titulo-categorias" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="titulo-categorias" class="text-base font-bold text-slate-800">Tetos por Categoria</h2>
+        <span class="text-xs text-slate-500">Atualizado em tempo real</span>
+      </div>
+
+      <div id="grid-limites" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Cards inseridos dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- Seção de Triagem Inteligente (Open Finance) -->
+    <section aria-labelledby="titulo-triagem" class="bg-slate-50 border border-slate-200 rounded-2xl p-5 md:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+            <h2 id="titulo-triagem" class="text-base font-bold text-slate-900">Novos Gastos Detectados (Open Finance)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Confirme a sugestão inteligente ou informe a categoria para contabilizar no seu limite.</p>
+        </div>
+        <span id="contador-pendentes" class="text-xs font-semibold bg-blue-950 text-white px-3 py-1 rounded-full self-start sm:self-auto">
+          0 pendentes
+        </span>
+      </div>
+
+      <div id="lista-pendentes" class="space-y-3">
+        <!-- Transações aguardando confirmação inseridas via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Semântico para Criar/Editar Categoria e Limite -->
+  <dialog id="modal-limite" class="rounded-2xl p-0 backdrop:bg-slate-950/50 max-w-md w-full mx-auto my-auto border border-slate-200 shadow-xl">
+    <form id="form-limite" method="dialog" class="p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 id="titulo-modal" class="text-lg font-bold text-slate-900">Novo Limite de Categoria</h2>
+        <button type="button" id="btn-fechar-modal" aria-label="Fechar janela" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <fieldset class="space-y-4">
+        <legend class="sr-only">Configuração de categoria e teto mensal</legend>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="nome-categoria" class="text-sm font-medium text-slate-700">Categoria (Open Finance)</label>
+          <input type="text" id="nome-categoria" name="categoria" required placeholder="Ex: Supermercado, Uber, Farmácia"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-blue-950">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="valor-limite" class="text-sm font-medium text-slate-700">Teto de Gastos (R$)</label>
+          <input type="number" id="valor-limite" name="limite" step="0.01" min="1" required placeholder="1000,00"
+            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-blue-950">
+        </div>
+      </fieldset>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" id="btn-cancelar-modal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit" class="bg-blue-950 text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-blue-900 cursor-pointer">
+          Salvar Limite
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
